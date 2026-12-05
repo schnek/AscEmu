@@ -1162,6 +1162,10 @@ void WorldMap::onPlayerLeave(Player* plr)
     if (!plr || plr->getWorldMap() != this)
         return;
 
+    // Notify the map script before detaching the player.
+    if (getScript())
+        getScript()->OnPlayerLeave(plr);
+
     // Use the same cleanup path for logout and map transfers.
     sLogger.debug("WorldMap::onPlayerLeave: player {} leaves instance {}", plr->getName(), getInstanceId());
 

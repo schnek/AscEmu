@@ -47,6 +47,8 @@ public:
     virtual uint32_t GetRespawnTimeForCreature(uint32_t /*pEntryId*/, Creature* /*pCreature*/) { return 240000; }
 
     // Player
+    virtual void OnPlayerEnter(Player* /*pPlayer*/) {}
+    virtual void OnPlayerLeave(Player* /*pPlayer*/) {}
     virtual void OnPlayerDeath(Player* /*pVictim*/, Unit* /*pKiller*/) {}
 
     // Spawn Groups
