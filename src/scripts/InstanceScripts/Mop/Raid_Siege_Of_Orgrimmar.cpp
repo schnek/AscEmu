@@ -99,6 +99,18 @@ public:
 
     static InstanceScript* Create(WorldMap* pMapMgr) { return new SiegeOfOrgrimmarInstanceScript(pMapMgr); }
 
+    void OnPlayerEnter(Player* pPlayer) override
+    {
+        if (pPlayer)
+            mPlayerGuids.push_back(pPlayer->getGuidLow());
+    }
+
+    void OnPlayerLeave(Player* pPlayer) override
+    {
+        if (pPlayer)
+            std::erase(mPlayerGuids, pPlayer->getGuidLow());
+    }
+
     void OnGameObjectPushToWorld(GameObject* pGameObject) override
     {
         if (pGameObject->getEntry() == GO_NAZGRIM_ENTRY_DOOR)
@@ -126,6 +138,7 @@ public:
     }
 
 private:
+    std::vector<uint32_t> mPlayerGuids;
     std::vector<uint32_t> mNazgrimDoorGuids;
     std::vector<uint32_t> mGarroshDoorGuids;
 };
