@@ -46,6 +46,8 @@ enum ServerHookEvents
     SERVER_HOOK_EVENT_ON_DUEL_FINISHED                   = 30, // -- (event, pWinner, pLoser)
     SERVER_HOOK_EVENT_ON_AURA_REMOVE                     = 31, // -- (event, pAuraObject)
     SERVER_HOOK_EVENT_ON_RESURRECT                       = 32, // -- (event, pPlayer)
+    SERVER_HOOK_EVENT_ON_MAP_ENTER                       = 33, // -- (event, pPlayer)
+    SERVER_HOOK_EVENT_ON_MAP_LEAVE                       = 34, // -- (event, pPlayer)
     NUM_SERVER_HOOKS
 };
 
@@ -97,3 +99,5 @@ typedef void(*tOnAdvanceSkillLine)(Player* pPlayer, uint32_t SkillLine, uint32_t
 typedef void(*tOnDuelFinished)(Player* Winner, Player* Looser);
 typedef void(*tOnAuraRemove)(Aura* aura);
 typedef bool(*tOnResurrect)(Player* pPlayer);
+typedef void(*tOnMapEnter)(Player* pPlayer);
+typedef void(*tOnMapLeave)(Player* pPlayer);

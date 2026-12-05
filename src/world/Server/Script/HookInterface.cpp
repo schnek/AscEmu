@@ -260,6 +260,20 @@ void HookInterface::OnAuraRemove(Aura* aura)
         ((tOnAuraRemove)*itr)(aura);
 }
 
+void HookInterface::OnMapEnter(Player* pPlayer)
+{
+    ServerHookList hookList = sScriptMgr._hooks[SERVER_HOOK_EVENT_ON_MAP_ENTER];
+    for (ServerHookList::iterator itr = hookList.begin(); itr != hookList.end(); ++itr)
+        ((tOnMapEnter)*itr)(pPlayer);
+}
+
+void HookInterface::OnMapLeave(Player* pPlayer)
+{
+    ServerHookList hookList = sScriptMgr._hooks[SERVER_HOOK_EVENT_ON_MAP_LEAVE];
+    for (ServerHookList::iterator itr = hookList.begin(); itr != hookList.end(); ++itr)
+        ((tOnMapLeave)*itr)(pPlayer);
+}
+
 bool HookInterface::OnResurrect(Player* pPlayer)
 {
     ServerHookList hookList = sScriptMgr._hooks[SERVER_HOOK_EVENT_ON_RESURRECT];

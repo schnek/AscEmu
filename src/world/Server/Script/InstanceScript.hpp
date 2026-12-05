@@ -55,7 +55,6 @@ public:
     virtual void OnSpawnGroupKilled(uint32_t /*groupId*/) {}
 
     // Area and AreaTrigger
-    virtual void OnPlayerEnter(Player* /*pPlayer*/) {}
     virtual void OnAreaTrigger(Player* /*pPlayer*/, uint32_t /*pAreaId*/) {}
     virtual void OnZoneChange(Player* /*pPlayer*/, uint32_t /*pNewZone*/, uint32_t /*pOldZone*/) {}
 

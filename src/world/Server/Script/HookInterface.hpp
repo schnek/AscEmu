@@ -67,6 +67,8 @@ public:
     void OnDuelFinished(Player* Winner, Player* Looser);
     void OnAuraRemove(Aura* aura);
     bool OnResurrect(Player* pPlayer);
+    void OnMapEnter(Player* pPlayer);
+    void OnMapLeave(Player* pPlayer);
 };
 
 #define sHookInterface HookInterface::getInstance()
