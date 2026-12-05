@@ -47,6 +47,7 @@ This file is released under the MIT license. See README-MIT for more information
 #include "Objects/Units/Creatures/Corpse.hpp"
 #include "Objects/Units/Players/Player.hpp"
 #include "Server/Script/InstanceScript.hpp"
+#include "Server/Script/HookInterface.hpp"
 #include "Objects/Item.hpp"
 #include "Server/EventMgr.h"
 #include "Storage/WDB/WDBStructures.hpp"
@@ -1151,6 +1152,9 @@ bool WorldMap::onPlayerEnter(Player* plr)
     addSession(session);
     sWorld.removeGlobalSession(session);
 
+    // Notify global scripts after the player has been attached to this map.
+    sHookInterface.OnMapEnter(plr);
+
     // Let nearby creatures react even if nothing is moving yet.
     queueUnitAwareness(plr, UnitAwarenessSignal::EnteredWorld);
 
@@ -1162,9 +1166,11 @@ void WorldMap::onPlayerLeave(Player* plr)
     if (!plr || plr->getWorldMap() != this)
         return;
 
-    // Notify the map script before detaching the player.
+    // Notify map and global scripts before detaching the player.
     if (getScript())
         getScript()->OnPlayerLeave(plr);
+
+    sHookInterface.OnMapLeave(plr);
 
     // Use the same cleanup path for logout and map transfers.
     sLogger.debug("WorldMap::onPlayerLeave: player {} leaves instance {}", plr->getName(), getInstanceId());
