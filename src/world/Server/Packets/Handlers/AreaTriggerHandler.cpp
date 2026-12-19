@@ -32,31 +32,35 @@ void WorldSession::handleAreaTriggerOpcode(WorldPacket& recvPacket)
         return;
 
     sLogger.debugOpcode("Received CMSG_AREATRIGGER: {} (triggerId).", srlPacket.triggerId);
+    handleAreaTrigger(srlPacket.triggerId);
+}
 
-    if (!_player->IsInWorld())
+void WorldSession::handleAreaTrigger(uint32_t triggerId)
+{
+    if (!_player || !_player->IsInWorld())
         return;
 
-    sQuestMgr.OnPlayerExploreArea(_player, srlPacket.triggerId);
+    sQuestMgr.OnPlayerExploreArea(_player, triggerId);
 
-    const auto areaTriggerEntry = sAreaTriggerStore.lookupEntry(srlPacket.triggerId);
+    const auto areaTriggerEntry = sAreaTriggerStore.lookupEntry(triggerId);
     if (areaTriggerEntry == nullptr)
     {
-        sLogger.debug("{} is not part of AreaTrigger.dbc", srlPacket.triggerId);
+        sLogger.debug("{} is not part of AreaTrigger.dbc", triggerId);
         return;
     }
 
-    sHookInterface.OnAreaTrigger(_player, srlPacket.triggerId);
+    sHookInterface.OnAreaTrigger(_player, triggerId);
 
     if (_player->getWorldMap() && _player->getWorldMap()->getScript())
-        _player->getWorldMap()->getScript()->OnAreaTrigger(_player, srlPacket.triggerId);
+        _player->getWorldMap()->getScript()->OnAreaTrigger(_player, triggerId);
 
     if (_player->m_bg)
     {
-        _player->m_bg->HookOnAreaTrigger(_player, srlPacket.triggerId);
+        _player->m_bg->HookOnAreaTrigger(_player, triggerId);
         return;
     }
 
-    const auto areaTrigger = sMySQLStore.getAreaTrigger(srlPacket.triggerId);
+    const auto areaTrigger = sMySQLStore.getAreaTrigger(triggerId);
     if (areaTrigger == nullptr)
         return;
 

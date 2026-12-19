@@ -472,6 +472,10 @@ private:
     uint32_t _instanceId;
     uint8_t _instanceSpawnMode = InstanceDifficulty::Difficulties::DUNGEON_NORMAL;
 
+    // Server-side AreaTrigger entry state, scoped to this map instance.
+    std::vector<uint32_t> areaTriggerIds_;
+    std::unordered_map<uint64_t, std::unordered_set<uint32_t>> activeAreaTriggers_;
+
     // Sessions
     std::set<WorldSession*> Sessions;
     std::mutex m_sessionMutex;

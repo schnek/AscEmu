@@ -98,6 +98,16 @@ WorldMap::WorldMap(BaseMap* baseMap, uint32_t id, uint32_t expiry, uint32_t Inst
 
 void WorldMap::initialize()
 {
+    // Cache database-backed AreaTriggers whose DBC geometry belongs to this map.
+    areaTriggerIds_.clear();
+    const uint32_t mapId = getBaseMap()->getMapId();
+    for (const auto& [triggerId, triggerEntry] : sAreaTriggerStore)
+    {
+        if (triggerEntry.mapId == mapId && sMySQLStore.getAreaTrigger(triggerId) != nullptr)
+            areaTriggerIds_.push_back(triggerId);
+    }
+    std::sort(areaTriggerIds_.begin(), areaTriggerIds_.end());
+
     // Create Instance script
     loadInstanceScript();
 
@@ -1178,6 +1188,7 @@ void WorldMap::onPlayerLeave(Player* plr)
         }
     });
 
+    activeAreaTriggers_.erase(plr->GetNewGUID().getRawGuid());
     removeSession(plr->getSession());
     removePlayerFromMap(plr);
     factory_->detachFromWorld(plr);
@@ -1235,6 +1246,68 @@ void WorldMap::onObjectMoved(Object* obj)
         onGridMaterialized(move.newGrid);
 
     visibilitySystem_->onObjectMoved(h, move);
+
+    // AreaTrigger.dbc describes static trigger geometry. Detect entering these
+    // regions on the server so instance entrances do not depend on a client packet.
+    if (obj->getObjectTypeId() == TYPEID_PLAYER)
+    {
+        auto* player = static_cast<Player*>(obj);
+        WorldSession* session = player->getSession();
+        if (session && player->IsInWorld() && !player->isTransferPending())
+        {
+            const uint64_t playerGuid = player->GetNewGUID().getRawGuid();
+            auto& activeTriggers = activeAreaTriggers_[playerGuid];
+            const float playerX = player->GetPositionX();
+            const float playerY = player->GetPositionY();
+            const float playerZ = player->GetPositionZ();
+
+            for (const uint32_t triggerId : areaTriggerIds_)
+            {
+                const auto* trigger = sAreaTriggerStore.lookupEntry(triggerId);
+                if (!trigger)
+                    continue;
+
+                const float dx = playerX - trigger->x;
+                const float dy = playerY - trigger->y;
+                const float dz = playerZ - trigger->z;
+                bool inside = false;
+
+                if (trigger->boxX > 0.0f && trigger->boxY > 0.0f && trigger->boxZ > 0.0f)
+                {
+                    const float cosine = std::cos(trigger->boxOrientation);
+                    const float sine = std::sin(trigger->boxOrientation);
+                    const float localX = dx * cosine + dy * sine;
+                    const float localY = -dx * sine + dy * cosine;
+                    inside = std::abs(localX) <= trigger->boxX &&
+                             std::abs(localY) <= trigger->boxY &&
+                             std::abs(dz) <= trigger->boxZ;
+                }
+                else if (trigger->boxRadius > 0.0f)
+                {
+                    inside = dx * dx + dy * dy + dz * dz <= trigger->boxRadius * trigger->boxRadius;
+                }
+
+                if (!inside)
+                {
+                    activeTriggers.erase(triggerId);
+                    continue;
+                }
+
+                if (activeTriggers.insert(triggerId).second)
+                {
+                    sLogger.debug("WorldMap detected AreaTrigger {} for player {} on map {}.",
+                        triggerId, player->getName(), getBaseMap()->getMapId());
+                    session->handleAreaTrigger(triggerId);
+
+                    if (player->getWorldMap() != this || player->isTransferPending())
+                        break;
+                }
+            }
+
+            if (activeTriggers.empty())
+                activeAreaTriggers_.erase(playerGuid);
+        }
+    }
 
     // Spatial position is updated for every relocation, but normal AI awareness
     // only needs a new evaluation after a meaningful displacement. DynamicObject
