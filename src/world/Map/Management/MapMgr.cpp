@@ -602,16 +602,19 @@ EnterState MapMgr::canPlayerEnter(uint32_t mapid, uint32_t minLevel, Player* pla
         return CANNOT_ENTER_ATTUNE_ITEM;
     }
 
-    if (InstanceDifficulty::isHeroicDungeonDifficulty(player->getDungeonDifficulty()) &&
-        mapInfo->isMultimodeDungeon() &&
-        ((mapInfo->heroic_key_1 > 0 && !player->getItemInterface()->GetItemCount(mapInfo->heroic_key_1, false)) &&
-            (mapInfo->heroic_key_2 > 0 && !player->getItemInterface()->GetItemCount(mapInfo->heroic_key_2, false))))
+    const bool heroicDifficulty = InstanceDifficulty::isHeroicDungeonDifficulty(targetDifficulty);
+    if (heroicDifficulty && mapInfo->isMultimodeDungeon())
     {
-        return CANNOT_ENTER_KEY;
+        const bool hasRequiredKey =
+            (mapInfo->heroic_key_1 > 0 && player->getItemInterface()->GetItemCount(mapInfo->heroic_key_1, false)) ||
+            (mapInfo->heroic_key_2 > 0 && player->getItemInterface()->GetItemCount(mapInfo->heroic_key_2, false));
+
+        if ((mapInfo->heroic_key_1 > 0 || mapInfo->heroic_key_2 > 0) && !hasRequiredKey)
+            return CANNOT_ENTER_KEY;
     }
 
     if (!entry->isWorldMap() &&
-        InstanceDifficulty::isHeroicDungeonDifficulty(player->getDungeonDifficulty()) &&
+        heroicDifficulty &&
         player->getLevel() < mapInfo->minlevel_heroic)
     {
         return CANNOT_ENTER_MIN_LEVEL_HC;

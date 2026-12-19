@@ -127,7 +127,8 @@ void WorldSession::handleAreaTriggerOpcode(WorldPacket& recvPacket)
                     } break;
                     case CANNOT_ENTER_KEY:
                     {
-                        const auto itemProperties = sMySQLStore.getItemProperties(mapInfo->heroic_key_1);
+                        const uint32_t requiredKey = mapInfo->heroic_key_1 ? mapInfo->heroic_key_1 : mapInfo->heroic_key_2;
+                        const auto itemProperties = sMySQLStore.getItemProperties(requiredKey);
                         const auto message = fmt::format(fmt::runtime(session->localizedWorldSrv(ServerString::SS_MUST_HAVE_ITEM)), itemProperties ? itemProperties->Name : "UNKNOWN");
                         _player->sendAreaTriggerMessage(message);
                     } break;
