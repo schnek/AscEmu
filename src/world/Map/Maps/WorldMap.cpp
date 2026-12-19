@@ -1272,19 +1272,21 @@ void WorldMap::onObjectMoved(Object* obj)
                 const float dz = playerZ - trigger->z;
                 bool inside = false;
 
-                if (trigger->boxX > 0.0f && trigger->boxY > 0.0f && trigger->boxZ > 0.0f)
+                if (trigger->boxRadius > 0.0f)
                 {
+                    // WotLK AreaTrigger.dbc uses a sphere whenever Radius is set.
+                    inside = dx * dx + dy * dy + dz * dz <= trigger->boxRadius * trigger->boxRadius;
+                }
+                else if (trigger->boxX > 0.0f && trigger->boxY > 0.0f && trigger->boxZ > 0.0f)
+                {
+                    // BoxLength/Width/Height are full dimensions in the DBC.
                     const float cosine = std::cos(trigger->boxOrientation);
                     const float sine = std::sin(trigger->boxOrientation);
                     const float localX = dx * cosine + dy * sine;
                     const float localY = -dx * sine + dy * cosine;
-                    inside = std::abs(localX) <= trigger->boxX &&
-                             std::abs(localY) <= trigger->boxY &&
-                             std::abs(dz) <= trigger->boxZ;
-                }
-                else if (trigger->boxRadius > 0.0f)
-                {
-                    inside = dx * dx + dy * dy + dz * dz <= trigger->boxRadius * trigger->boxRadius;
+                    inside = std::abs(localX) <= trigger->boxX * 0.5f &&
+                             std::abs(localY) <= trigger->boxY * 0.5f &&
+                             std::abs(dz) <= trigger->boxZ * 0.5f;
                 }
 
                 if (!inside)

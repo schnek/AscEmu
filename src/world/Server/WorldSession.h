@@ -322,7 +322,7 @@ public:
         // BattlegroundHandler.cpp
     public:
         void sendBattlegroundList(Creature* creature, uint32_t mapId);
-    void handleAreaTrigger(uint32_t triggerId);
+        void handleAreaTrigger(uint32_t triggerId);
 
     protected:
         void handleBattlefieldPortOpcode(WorldPacket& recvPacket);
