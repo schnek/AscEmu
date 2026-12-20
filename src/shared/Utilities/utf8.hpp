@@ -6,14 +6,19 @@ This file is released under the MIT license. See README-MIT for more information
 #pragma once
 
 #include "utf8String.hpp"
-#include <locale>
-#include <string>
 #include <cstddef>
+#include <string>
 
 namespace AscEmu::Util::utf8 {
 
 std::size_t length(const utf8_string& utf8_string);
 bool is_valid(const utf8_string& utf8_string);
 bool is_valid(const char* utf8_string, std::size_t byte_length);
+
+// Unicode-aware text helpers. normalize() returns an NFC, case-folded comparison key.
+utf8_string name_format(const utf8_string& name);
+bool is_alpha(const utf8_string& utf8_string);
+std::size_t max_consecutive(const utf8_string& utf8_string);
+utf8_string normalize(const utf8_string& utf8_string);
 
 } // utf8, Util, AscEmu

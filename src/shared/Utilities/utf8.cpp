@@ -4,9 +4,11 @@ This file is released under the MIT license. See README-MIT for more information
 */
 
 #include "utf8.hpp"
-#include "utf8.h" // lib
+#include "utf8.h" // utf8cpp
+#include "utf8proc.h"
 #include <cstddef>
 #include <cstdint>
+#include <limits>
 
 namespace AscEmu::Util::utf8 {
 
@@ -23,6 +25,126 @@ bool is_valid(const utf8_string& string)
 bool is_valid(const char* string, const std::size_t byte_length)
 {
     return ::utf8::is_valid(string, string + byte_length);
+}
+
+utf8_string name_format(const utf8_string& name)
+{
+    if (!is_valid(name))
+        return name;
+
+    utf8_string formatted;
+    formatted.reserve(name.size());
+
+    const auto* current = reinterpret_cast<const utf8proc_uint8_t*>(name.data());
+    const auto* const end = current + name.size();
+    bool first = true;
+
+    while (current < end)
+    {
+        utf8proc_int32_t codepoint = 0;
+        const auto bytesRead = utf8proc_iterate(current, static_cast<utf8proc_ssize_t>(end - current), &codepoint);
+        if (bytesRead <= 0)
+            return name;
+
+        const auto formattedCodepoint = first ? utf8proc_toupper(codepoint) : utf8proc_tolower(codepoint);
+        utf8proc_uint8_t encoded[4]{};
+        const auto bytesWritten = utf8proc_encode_char(formattedCodepoint, encoded);
+        if (bytesWritten <= 0)
+            return name;
+
+        formatted.append(reinterpret_cast<const char*>(encoded), static_cast<std::size_t>(bytesWritten));
+        current += bytesRead;
+        first = false;
+    }
+
+    return formatted;
+}
+
+bool is_alpha(const utf8_string& string)
+{
+    if (string.empty() || !is_valid(string))
+        return false;
+
+    const auto* current = reinterpret_cast<const utf8proc_uint8_t*>(string.data());
+    const auto* const end = current + string.size();
+
+    while (current < end)
+    {
+        utf8proc_int32_t codepoint = 0;
+        const auto bytesRead = utf8proc_iterate(current, static_cast<utf8proc_ssize_t>(end - current), &codepoint);
+        if (bytesRead <= 0)
+            return false;
+
+        const auto category = utf8proc_category(codepoint);
+        if (category < UTF8PROC_CATEGORY_LU || category > UTF8PROC_CATEGORY_LO)
+            return false;
+
+        current += bytesRead;
+    }
+
+    return true;
+}
+
+std::size_t max_consecutive(const utf8_string& string)
+{
+    if (string.empty() || !is_valid(string))
+        return 0;
+
+    const auto* current = reinterpret_cast<const utf8proc_uint8_t*>(string.data());
+    const auto* const end = current + string.size();
+    utf8proc_int32_t previous = -1;
+    std::size_t currentCount = 0;
+    std::size_t maximumCount = 0;
+
+    while (current < end)
+    {
+        utf8proc_int32_t codepoint = 0;
+        const auto bytesRead = utf8proc_iterate(current, static_cast<utf8proc_ssize_t>(end - current), &codepoint);
+        if (bytesRead <= 0)
+            return 0;
+
+        if (codepoint == previous)
+            ++currentCount;
+        else
+        {
+            previous = codepoint;
+            currentCount = 1;
+        }
+
+        if (currentCount > maximumCount)
+            maximumCount = currentCount;
+
+        current += bytesRead;
+    }
+
+    return maximumCount;
+}
+
+utf8_string normalize(const utf8_string& string)
+{
+    if (string.empty())
+        return {};
+
+    if (!is_valid(string) || string.size() > static_cast<std::size_t>(std::numeric_limits<utf8proc_ssize_t>::max()))
+        return {};
+
+    utf8proc_uint8_t* normalized = nullptr;
+    const auto normalizedLength = utf8proc_map(
+        reinterpret_cast<const utf8proc_uint8_t*>(string.data()),
+        static_cast<utf8proc_ssize_t>(string.size()),
+        &normalized,
+        UTF8PROC_STABLE | UTF8PROC_COMPOSE | UTF8PROC_CASEFOLD
+    );
+
+    if (normalizedLength < 0 || normalized == nullptr)
+    {
+        utf8proc_free(normalized);
+        return {};
+    }
+
+    utf8_string result(reinterpret_cast<const char*>(normalized), static_cast<std::size_t>(normalizedLength));
+    utf8proc_free(normalized);
+    return result;
 }
 
 } // utf8, Util, AscEmu
