@@ -150,11 +150,10 @@ std::size_t max_consecutive(const utf8_string& string)
                 ++currentCount;
             else
             {
+                maximumCount = std::max(maximumCount, currentCount);
                 previousCluster = cluster;
                 currentCount = 1;
             }
-
-            maximumCount = std::max(maximumCount, currentCount);
             clusterStart = current;
             graphemeState = 0;
         }
