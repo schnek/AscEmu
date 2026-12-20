@@ -201,13 +201,16 @@ std::size_t max_consecutive(const utf8_string& string)
     return std::max(maximumCount, currentCount);
 }
 
-utf8_string normalize(const utf8_string& string)
+bool normalize(const utf8_string& string, utf8_string& result)
 {
+    result.clear();
+
+    // An empty string is valid input and has an empty normalized representation.
     if (string.empty())
-        return {};
+        return true;
 
     if (!is_valid(string) || string.size() > static_cast<std::size_t>(std::numeric_limits<utf8proc_ssize_t>::max()))
-        return {};
+        return false;
 
     utf8proc_uint8_t* normalized = nullptr;
     const auto normalizedLength = utf8proc_map(
@@ -220,12 +223,12 @@ utf8_string normalize(const utf8_string& string)
     if (normalizedLength < 0 || normalized == nullptr)
     {
         utf8proc_free(normalized);
-        return {};
+        return false;
     }
 
-    utf8_string result(reinterpret_cast<const char*>(normalized), static_cast<std::size_t>(normalizedLength));
+    result.assign(reinterpret_cast<const char*>(normalized), static_cast<std::size_t>(normalizedLength));
     utf8proc_free(normalized);
-    return result;
+    return true;
 }
 
 } // utf8, Util, AscEmu

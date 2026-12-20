@@ -79,9 +79,21 @@ int main()
     expect(max_consecutive(repeatedSkinToneEmoji) == 2, "Emoji skin-tone modifiers stay within grapheme clusters");
     expect(max_consecutive("\xF0\x28\x8C\x28") == 0, "Malformed UTF-8 has no repetition count");
 
-    expect(normalize("Stra\xC3\x9F" "e") == "strasse", "Unicode case folding expands sharp s");
-    expect(normalize(composed) == normalize(decomposed), "Normalization composes canonical equivalents");
-    expect(normalize("").empty(), "Empty input normalizes to empty output");
+    std::string normalized;
+    expect(normalize("Stra\xC3\x9F" "e", normalized) && normalized == "strasse",
+        "Unicode case folding expands sharp s");
+    std::string normalizedComposed;
+    std::string normalizedDecomposed;
+    expect(normalize(composed, normalizedComposed) && normalize(decomposed, normalizedDecomposed) &&
+        normalizedComposed == normalizedDecomposed,
+        "Normalization composes canonical equivalents");
+    expect(normalize("", normalized) && normalized.empty(), "Empty input is a successful normalization");
+    normalized = "previous value";
+    expect(!normalize("\xF0\x28\x8C\x28", normalized) && normalized.empty(),
+        "Invalid UTF-8 fails normalization and clears the output");
+    normalized = "previous value";
+    expect(!normalize(std::string("x\xFF", 2), normalized) && normalized.empty(),
+        "Malformed UTF-8 does not leave stale normalized output");
 
     if (failures != 0)
     {

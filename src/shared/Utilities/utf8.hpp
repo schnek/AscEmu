@@ -15,10 +15,11 @@ std::size_t length(const utf8_string& utf8_string);
 bool is_valid(const utf8_string& utf8_string);
 bool is_valid(const char* utf8_string, std::size_t byte_length);
 
-// Unicode-aware text helpers. normalize() returns an NFC, case-folded comparison key.
+// Unicode-aware text helpers. normalize() writes an NFC, case-folded comparison key.
 utf8_string name_format(const utf8_string& name);
 bool is_alpha(const utf8_string& utf8_string);
 std::size_t max_consecutive(const utf8_string& utf8_string);
-utf8_string normalize(const utf8_string& utf8_string);
+// Returns true on success (including empty input); clears result and returns false on invalid input or failure.
+bool normalize(const utf8_string& utf8_string, utf8_string& result);
 
 } // utf8, Util, AscEmu
