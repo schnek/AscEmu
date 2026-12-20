@@ -30,14 +30,18 @@ bool is_valid(const utf8_string& string)
 bool is_valid(const char* string, const std::size_t byte_length)
 {
     if (string == nullptr)
-        return byte_length == 0;
+        return false;
+
+    if (byte_length == 0)
+        return true;
 
     return ::utf8::is_valid(string, string + byte_length);
 }
 
 utf8_string name_format(const utf8_string& name)
 {
-    if (name.empty() || !is_valid(name))
+    if (name.empty() || !is_valid(name) ||
+        name.size() > static_cast<std::size_t>(std::numeric_limits<utf8proc_ssize_t>::max()))
         return name;
 
     // Canonically compose decomposed sequences without changing their case.
@@ -120,7 +124,8 @@ bool is_alpha(const utf8_string& string)
 
 std::size_t max_consecutive(const utf8_string& string)
 {
-    if (string.empty() || !is_valid(string))
+    if (string.empty() || !is_valid(string) ||
+        string.size() > static_cast<std::size_t>(std::numeric_limits<utf8proc_ssize_t>::max()))
         return 0;
 
     // Normalize canonically so visually identical composed/decomposed clusters compare equally.
