@@ -277,7 +277,7 @@ void WorldSession::handleCharFactionOrRaceChange(WorldPacket& recvPacket)
         srlPacket.charCreate.face, srlPacket.charCreate.hairStyle, srlPacket.charCreate.hairColor, srlPacket.charCreate.facialHair);
 
     std::string newname = srlPacket.charCreate.name;
-    AscEmu::Util::Strings::capitalize(newname);
+    newname = AscEmu::Util::utf8::name_format(newname);
     std::string oldName = playerInfoPacket->name;
 
     sObjectMgr.updateCachedCharacterInfoName(playerInfoPacket, newname);
@@ -446,7 +446,7 @@ void WorldSession::handleCharRenameOpcode(WorldPacket& recvPacket)
     }
 
     std::string newName = srlPacket.name;
-    AscEmu::Util::Strings::capitalize(newName);
+    newName = AscEmu::Util::utf8::name_format(newName);
     std::string oldName = playerInfo->name;
     sObjectMgr.updateCachedCharacterInfoName(playerInfo, newName);
 
@@ -835,7 +835,7 @@ void WorldSession::handleCharCustomizeLooksOpcode(WorldPacket& recvPacket)
         return;
     }
 
-    AscEmu::Util::Strings::capitalize(srlPacket.createStruct.name);
+    srlPacket.createStruct.name = AscEmu::Util::utf8::name_format(srlPacket.createStruct.name);
 
     const auto currentPlayerInfo = sObjectMgr.getCachedCharacterInfo(srlPacket.guid.getLowGuid());
     if (currentPlayerInfo != nullptr && currentPlayerInfo->name != srlPacket.createStruct.name)
