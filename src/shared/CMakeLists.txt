@@ -74,6 +74,7 @@ target_link_libraries(${LIBRARY_NAME}
         fmt::fmt
 
     PRIVATE
+        utf8proc
         ${ASCEMU_ZLIB_TARGET}
         ${MYSQL_LIBRARY}
         ${OPENSSL_LIBRARIES}

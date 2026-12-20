@@ -17,6 +17,7 @@ endif ()
 add_subdirectory(recastnavigation)
 add_subdirectory(g3dlite)
 add_subdirectory(utf8cpp)
+add_subdirectory(utf8proc)
 add_subdirectory(openssl)
 add_subdirectory(fmt)
 
