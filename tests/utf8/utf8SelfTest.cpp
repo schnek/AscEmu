@@ -36,6 +36,7 @@ int main()
     const std::string cyrillicExpected = "\xD0\x9C" "\xD0\xB8" "\xD1\x88" "\xD0\xB0";
     const std::string composed = "\xC3\xA9";
     const std::string decomposed = "e\xCC\x81";
+    const std::string repeatedFlags = "\xF0\x9F\x87\xBA" "\xF0\x9F\x87\xB8" "\xF0\x9F\x87\xBA" "\xF0\x9F\x87\xB8";
 
     expect(is_valid("plain"), "ASCII is valid UTF-8");
     expect(is_valid(cyrillic), "Cyrillic is valid UTF-8");
@@ -53,10 +54,13 @@ int main()
     expect(!is_alpha("\xCC\x81" "a"), "Leading combining mark is rejected");
 
     expect(name_format(cyrillicMixedCase) == cyrillicExpected, "Name formatting handles Cyrillic case");
+    expect(name_format(decomposed + "COLE") == "\xC3\x89" "cole", "Name formatting composes decomposed input");
 
     expect(max_consecutive("aabbbaa") == 3, "Repeated ASCII graphemes are counted");
     expect(max_consecutive("") == 0, "Empty input has no repeated graphemes");
     expect(max_consecutive(composed + decomposed) == 2, "Canonical equivalents are counted as the same grapheme");
+    expect(max_consecutive(repeatedFlags) == 2, "Regional-indicator flag graphemes are grouped correctly");
+    expect(max_consecutive("\xF0\x28\x8C\x28") == 0, "Malformed UTF-8 has no repetition count");
 
     expect(normalize("Stra\xC3\x9F" "e") == "strasse", "Unicode case folding expands sharp s");
     expect(normalize(composed) == normalize(decomposed), "Normalization composes canonical equivalents");
