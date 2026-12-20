@@ -6,9 +6,9 @@ This file is released under the MIT license. See README-MIT for more information
 #include "utf8.hpp"
 #include "utf8.h" // utf8cpp
 #include "utf8proc.h"
+#include <algorithm>
 #include <cstddef>
 #include <cstdint>
-#include <algorithm>
 #include <limits>
 #include <string_view>
 
@@ -169,7 +169,10 @@ std::size_t max_consecutive(const utf8_string& string)
     if (cluster == previousCluster)
         ++currentCount;
     else
+    {
+        maximumCount = std::max(maximumCount, currentCount);
         currentCount = 1;
+    }
 
     return std::max(maximumCount, currentCount);
 }
