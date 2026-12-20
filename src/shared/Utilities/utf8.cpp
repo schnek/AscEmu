@@ -76,7 +76,7 @@ utf8_string name_format(const utf8_string& name)
         if (bytesRead <= 0)
             return name;
 
-        const auto formattedCodepoint = first ? utf8proc_toupper(codepoint) : utf8proc_tolower(codepoint);
+        const auto formattedCodepoint = first ? utf8proc_totitle(codepoint) : utf8proc_tolower(codepoint);
         utf8proc_uint8_t encoded[4]{};
         const auto bytesWritten = utf8proc_encode_char(formattedCodepoint, encoded);
         if (bytesWritten <= 0)
