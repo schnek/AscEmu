@@ -35,7 +35,7 @@ bool is_valid(const char* string, const std::size_t byte_length)
 
 utf8_string name_format(const utf8_string& name)
 {
-    if (!is_valid(name))
+    if (name.empty() || !is_valid(name))
         return name;
 
     // Canonically compose decomposed sequences without changing their case.
