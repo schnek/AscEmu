@@ -34,6 +34,8 @@ int main()
     const std::string cyrillic = "\xD0\x9C" "\xD0\xB8" "\xD1\x88" "\xD0\xB0";
     const std::string cyrillicMixedCase = "\xD0\xBC" "\xD0\x98" "\xD0\xA8" "\xD0\x90";
     const std::string cyrillicExpected = "\xD0\x9C" "\xD0\xB8" "\xD1\x88" "\xD0\xB0";
+    const std::string titlecaseDigraph = "\xC7\xB3" "ABC";
+    const std::string titlecaseDigraphExpected = "\xC7\xB2" "abc";
     const std::string composed = "\xC3\xA9";
     const std::string decomposed = "e\xCC\x81";
     const std::string repeatedFlags = "\xF0\x9F\x87\xBA" "\xF0\x9F\x87\xB8" "\xF0\x9F\x87\xBA" "\xF0\x9F\x87\xB8";
@@ -56,6 +58,7 @@ int main()
     expect(!is_alpha("\xCC\x81" "a"), "Leading combining mark is rejected");
 
     expect(name_format(cyrillicMixedCase) == cyrillicExpected, "Name formatting handles Cyrillic case");
+    expect(name_format(titlecaseDigraph) == titlecaseDigraphExpected, "Name formatting uses Unicode titlecase mappings");
     expect(name_format(decomposed + "COLE") == "\xC3\x89" "cole", "Name formatting composes decomposed input");
 
     expect(max_consecutive("aabbbaa") == 3, "Repeated ASCII graphemes are counted");
