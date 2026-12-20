@@ -40,6 +40,7 @@ int main()
     expect(is_valid("plain"), "ASCII is valid UTF-8");
     expect(is_valid(cyrillic), "Cyrillic is valid UTF-8");
     expect(!is_valid("\xF0\x28\x8C\x28"), "Malformed UTF-8 is rejected");
+    expect(is_valid("", 0), "Empty non-null buffer is valid UTF-8");
     expect(!is_valid(nullptr, 0), "Null input pointer is rejected");
 
     expect(length(cyrillic) == 4, "Length counts Unicode code points");
@@ -54,10 +55,12 @@ int main()
     expect(name_format(cyrillicMixedCase) == cyrillicExpected, "Name formatting handles Cyrillic case");
 
     expect(max_consecutive("aabbbaa") == 3, "Repeated ASCII graphemes are counted");
+    expect(max_consecutive("") == 0, "Empty input has no repeated graphemes");
     expect(max_consecutive(composed + decomposed) == 2, "Canonical equivalents are counted as the same grapheme");
 
     expect(normalize("Stra\xC3\x9F" "e") == "strasse", "Unicode case folding expands sharp s");
     expect(normalize(composed) == normalize(decomposed), "Normalization composes canonical equivalents");
+    expect(normalize("").empty(), "Empty input normalizes to empty output");
 
     if (failures != 0)
     {

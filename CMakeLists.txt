@@ -3,6 +3,8 @@ cmake_minimum_required(VERSION 3.25)
 
 project(AscEmu)
 
+enable_testing()
+
 # cmake options
 include(cmake/Options.cmake)
 
