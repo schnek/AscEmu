@@ -173,7 +173,6 @@ std::size_t max_consecutive(const utf8_string& string)
                 currentCount = 1;
             }
             clusterStart = current;
-            graphemeState = 0;
         }
 
         previousCodepoint = codepoint;
