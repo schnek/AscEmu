@@ -271,11 +271,8 @@ CachedCharacterInfo::CachedCharacterInfo(Field const* fields)
 {
     guid = fields[0].asUint32();
 
-    std::string characterNameDB = fields[1].asCString();
-    AscEmu::Util::Strings::capitalize(characterNameDB);
-
-    name = characterNameDB;
-    surname = fields[9].asCString();
+    name = AscEmu::Util::utf8::name_format(fields[1].asCString());
+    surname = AscEmu::Util::utf8::name_format(fields[9].asCString());
     race = fields[2].asUint8();
     cl = fields[3].asUint8();
     lastLevel = fields[4].asUint32();
@@ -9810,9 +9807,7 @@ void Player::setPlayerInfoIfNeeded()
         playerInfo->cl = getClass();
         playerInfo->gender = getGender();
         playerInfo->guid = getGuidLow();
-        std::string name = getName();
-        AscEmu::Util::Strings::capitalize(name);
-        playerInfo->name = name;
+        playerInfo->name = AscEmu::Util::utf8::name_format(getName());
         playerInfo->lastLevel = getLevel();
         playerInfo->lastOnline = UNIXTIME;
         playerInfo->lastZone = getZoneId();
