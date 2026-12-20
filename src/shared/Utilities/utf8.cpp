@@ -203,14 +203,19 @@ std::size_t max_consecutive(const utf8_string& string)
 
 bool normalize(const utf8_string& string, utf8_string& result)
 {
-    result.clear();
-
-    // An empty string is valid input and has an empty normalized representation.
+    // Do not modify result until the input has been fully processed. This also
+    // supports callers that pass the same string as both input and output.
     if (string.empty())
+    {
+        result.clear();
         return true;
+    }
 
     if (!is_valid(string) || string.size() > static_cast<std::size_t>(std::numeric_limits<utf8proc_ssize_t>::max()))
+    {
+        result.clear();
         return false;
+    }
 
     utf8proc_uint8_t* normalized = nullptr;
     const auto normalizedLength = utf8proc_map(
@@ -223,6 +228,7 @@ bool normalize(const utf8_string& string, utf8_string& result)
     if (normalizedLength < 0 || normalized == nullptr)
     {
         utf8proc_free(normalized);
+        result.clear();
         return false;
     }
 

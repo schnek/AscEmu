@@ -88,6 +88,9 @@ int main()
         normalizedComposed == normalizedDecomposed,
         "Normalization composes canonical equivalents");
     expect(normalize("", normalized) && normalized.empty(), "Empty input is a successful normalization");
+    std::string inPlace = "Stra\\xC3\\x9F" "e";
+    expect(normalize(inPlace, inPlace) && inPlace == "strasse",
+        "Normalization supports the same input and output string");
     normalized = "previous value";
     expect(!normalize("\xF0\x28\x8C\x28", normalized) && normalized.empty(),
         "Invalid UTF-8 fails normalization and clears the output");
