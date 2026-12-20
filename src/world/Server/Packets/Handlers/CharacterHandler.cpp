@@ -158,9 +158,6 @@ CharacterErrorCodes VerifyName(utf8_string name)
 
     if (worldConfig.server.enableLimitedNames)
     {
-        if(!AscEmu::Util::utf8::is_valid(name))
-            return E_CHAR_NAME_INVALID_CHARACTER;
-
         const std::size_t length = AscEmu::Util::utf8::length(name);
 
         if (length == 0)
