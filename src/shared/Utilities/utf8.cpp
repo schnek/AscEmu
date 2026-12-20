@@ -178,8 +178,6 @@ std::size_t max_consecutive(const utf8_string& string)
                 currentCount = 1;
             }
             clusterStart = current;
-            // utf8proc requires state to be reset after a grapheme break.
-            graphemeState = 0;
         }
 
         previousCodepoint = codepoint;

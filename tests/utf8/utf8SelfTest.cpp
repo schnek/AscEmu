@@ -60,6 +60,7 @@ int main()
     expect(max_consecutive("") == 0, "Empty input has no repeated graphemes");
     expect(max_consecutive(composed + decomposed) == 2, "Canonical equivalents are counted as the same grapheme");
     expect(max_consecutive(repeatedFlags) == 2, "Regional-indicator flag graphemes are grouped correctly");
+    expect(max_consecutive(repeatedFamilies) == 2, "Emoji ZWJ family graphemes are grouped correctly");
     expect(max_consecutive("\xF0\x28\x8C\x28") == 0, "Malformed UTF-8 has no repetition count");
 
     expect(normalize("Stra\xC3\x9F" "e") == "strasse", "Unicode case folding expands sharp s");
