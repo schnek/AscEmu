@@ -2726,6 +2726,22 @@ WDB::Structures::ChrClassesEntry const* Player::getDbcClassEntry() { return m_db
 
 utf8_string Player::getName() const { return m_name; }
 void Player::setName(utf8_string name) { m_name = name; }
+const DeclinedNamesArray& Player::getDeclinedNames() const { return m_declinedNames; }
+
+void Player::saveDeclinedNames(DeclinedNamesArray const& declinedNames)
+{
+    m_declinedNames = declinedNames;
+
+    std::array<std::string, MAX_DECLINED_NAME_CASES> escapedNames;
+    for (size_t i = 0; i < MAX_DECLINED_NAME_CASES; ++i)
+        escapedNames[i] = CharacterDatabase.escapeString(m_declinedNames[i]);
+
+    CharacterDatabase.waitExecute(
+        "REPLACE INTO character_declinedname (guid, genitive, dative, accusative, instrumental, prepositional) "
+        "VALUES (%u, '%s', '%s', '%s', '%s', '%s')",
+        getGuidLow(), escapedNames[0].c_str(), escapedNames[1].c_str(), escapedNames[2].c_str(),
+        escapedNames[3].c_str(), escapedNames[4].c_str());
+}
 
 uint32_t Player::getLoginFlag() const { return m_loginFlag; }
 void Player::setLoginFlag(uint32_t flag) { m_loginFlag = flag; }
@@ -14335,6 +14351,20 @@ void Player::_loadPetSpells(QueryResult* result)
     }
 }
 
+void Player::loadDeclinedNames(QueryResult* result)
+{
+    m_declinedNames.fill(std::string{});
+    if (result == nullptr)
+        return;
+
+    Field* fields = result->fetch();
+    for (size_t i = 0; i < MAX_DECLINED_NAME_CASES; ++i)
+    {
+        const char* name = fields[i].asCString();
+        m_declinedNames[i] = name != nullptr ? name : "";
+    }
+}
+
 void Player::saveToDB(bool newCharacter /* =false */)
 {
     bool in_arena = false;
@@ -14711,11 +14741,12 @@ namespace PlayerQuery
         Skills = 15,
         Achievements = 16,
         AchievementProgress = 17,
-        CufProfiles = 18,
-        Currencies = 19,
-        Customizations = 20,
-        TraitConfigs = 21,
-        TraitRanks = 22
+        DeclinedNames = 18,
+        CufProfiles = 19,
+        Currencies = 20,
+        Customizations = 21,
+        TraitConfigs = 22,
+        TraitRanks = 23
     };
 }
 
@@ -14748,13 +14779,15 @@ bool Player::loadFromDB(uint32_t guid)
     q->addQuery("SELECT achievement, date FROM character_achievement WHERE guid = '%u'", guid); // 16
     q->addQuery("SELECT criteria, counter, date FROM character_achievement_progress WHERE guid = '%u'", guid); // 17
 
+    q->addQuery("SELECT genitive, dative, accusative, instrumental, prepositional FROM character_declinedname WHERE guid = %u", guid); // 18
+
     if (WoW::isServerExpansionAtLeast(WoW::Expansion::_Cata))
     {
-        q->addQuery("SELECT id, name, frameHeight, frameWidth, sortBy, healthText, boolOptions, topPoint, bottomPoint, leftPoint, topOffset, bottomOffset, leftOffset FROM character_cuf_profiles WHERE ownerguid = %u", guid); // 18
-        q->addQuery("SELECT currency, quantity, weekly_quantity, tracked_quantity, flags FROM character_currency WHERE guid = %u", guid); // 19
-        q->addQuery("SELECT option_id, choice_id FROM character_customizations WHERE guid = %u ORDER BY option_id", guid); // 20
-        q->addQuery("SELECT config_id, kind, subject_id, flags, slot, name FROM character_traits WHERE guid = %u", guid); // 21
-        q->addQuery("SELECT config_id, node_id, choice_id, ranks FROM character_trait_ranks WHERE guid = %u", guid); // 22
+        q->addQuery("SELECT id, name, frameHeight, frameWidth, sortBy, healthText, boolOptions, topPoint, bottomPoint, leftPoint, topOffset, bottomOffset, leftOffset FROM character_cuf_profiles WHERE ownerguid = %u", guid); // 19
+        q->addQuery("SELECT currency, quantity, weekly_quantity, tracked_quantity, flags FROM character_currency WHERE guid = %u", guid); // 20
+        q->addQuery("SELECT option_id, choice_id FROM character_customizations WHERE guid = %u ORDER BY option_id", guid); // 21
+        q->addQuery("SELECT config_id, kind, subject_id, flags, slot, name FROM character_traits WHERE guid = %u", guid); // 22
+        q->addQuery("SELECT config_id, node_id, choice_id, ranks FROM character_trait_ranks WHERE guid = %u", guid); // 23
     }
 
     // queue it!
@@ -14860,6 +14893,8 @@ void Player::loadFromDBProc(QueryResultVector& results)
     // load achievements before anything else otherwise skills would complete achievements already in the DB, leading to duplicate achievements and criterias(like achievement=126).
     if (WoW::isServerExpansionAtLeast(WoW::Expansion::_WotLK))
         m_achievementMgr->loadFromDb(results[PlayerQuery::Achievements].result.get(), results[PlayerQuery::AchievementProgress].result.get());
+
+    loadDeclinedNames(results[PlayerQuery::DeclinedNames].result.get());
 
     setInitialPlayerData();
 
