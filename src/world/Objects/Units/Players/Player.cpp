@@ -14842,8 +14842,8 @@ void Player::loadFromDBProc(QueryResultVector& results)
         return;
     }
 
-    m_name = field[2].asCString();
-    m_surname = field[97].asCString();
+    m_name = AscEmu::Util::utf8::name_format(field[2].asCString());
+    m_surname = AscEmu::Util::utf8::name_format(field[97].asCString());
 
     // Load race/class from fields
     setRace(field[3].asUint8());
