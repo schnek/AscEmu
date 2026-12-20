@@ -778,11 +778,8 @@ void WorldSession::handleCharCreateOpcode(WorldPacket& recvPacket)
 
     auto playerInfo = std::make_unique<CachedCharacterInfo>();
     playerInfo->guid = newPlayer->getGuidLow();
-    utf8_string name = newPlayer->getName();
-    AscEmu::Util::Strings::capitalize(name);
-    playerInfo->name = name;
-    playerInfo->surname = srlPacket.createStruct.surname;
-    AscEmu::Util::Strings::capitalize(playerInfo->surname);
+    playerInfo->name = AscEmu::Util::utf8::name_format(newPlayer->getName());
+    playerInfo->surname = AscEmu::Util::utf8::name_format(srlPacket.createStruct.surname);
     playerInfo->cl = newPlayer->getClass();
     playerInfo->race = newPlayer->getRace();
     playerInfo->gender = newPlayer->getGender();

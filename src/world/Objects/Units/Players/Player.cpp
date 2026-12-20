@@ -10,6 +10,7 @@ This file is released under the MIT license. See README-MIT for more information
 #include "Player.hpp"
 #include "PlayerTraits.hpp"
 #include "Objects/Units/Creatures/AIInterface.h"
+#include "Utilities/utf8.hpp"
 
 #include "TradeData.hpp"
 #include "Chat/ChatDefines.hpp"
@@ -2514,10 +2515,8 @@ bool Player::isOnGMTargetList(uint32_t guid) const
 // Basic
 bool Player::create(CharCreate& charCreateContent)
 {
-    m_name = charCreateContent.name;
-    AscEmu::Util::Strings::capitalize(m_name);
-    m_surname = charCreateContent.surname;
-    AscEmu::Util::Strings::capitalize(m_surname);
+    m_name = AscEmu::Util::utf8::name_format(charCreateContent.name);
+    m_surname = AscEmu::Util::utf8::name_format(charCreateContent.surname);
 
     //\todo: Zyres: we already have a method to check if the race/class combination is valid (somewhere in the char list generation).
     m_playerCreateInfo = sMySQLStore.getPlayerCreateInfo(charCreateContent._race, charCreateContent._class);

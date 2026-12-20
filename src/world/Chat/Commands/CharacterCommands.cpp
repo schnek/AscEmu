@@ -28,6 +28,7 @@ This file is released under the MIT license. See README-MIT for more information
 #include "Storage/WDB/WDBStores.hpp"
 #include "Utilities/Narrow.hpp"
 #include "Utilities/Strings.hpp"
+#include "Utilities/utf8.hpp"
 #include "Version/ObjectLayout.hpp"
 
 #include <charconv>
@@ -1475,18 +1476,13 @@ bool ChatCommandHandler::HandleCharSetNameCommand(const char* args, WorldSession
         return false;
     }
 
-    auto isAlphaAscii = [](unsigned char c) {
-        return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z');
-    };
-
-    if (!std::all_of(new_name_cmd.begin(), new_name_cmd.end(), isAlphaAscii))
+    if (!AscEmu::Util::utf8::is_valid(new_name_cmd) || !AscEmu::Util::utf8::is_alpha(new_name_cmd))
     {
         redSystemMessage(m_session, "That name is invalid or contains invalid characters.");
         return true;
     }
 
-    std::string new_name = new_name_cmd;
-    AscEmu::Util::Strings::capitalize(new_name);
+    std::string new_name = AscEmu::Util::utf8::name_format(new_name_cmd);
 
     const auto pi = sObjectMgr.getCachedCharacterInfoByName(current_name);
     if (pi == nullptr)
