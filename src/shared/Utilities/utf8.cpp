@@ -162,7 +162,7 @@ std::size_t max_consecutive(const utf8_string& string)
         current += bytesRead;
     }
 
-    const utf8_string_view cluster(
+    const std::string_view cluster(
         reinterpret_cast<const char*>(clusterStart),
         static_cast<std::size_t>(end - clusterStart));
 
