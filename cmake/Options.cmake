@@ -14,6 +14,7 @@ set_property(CACHE WITH_SOURCE_TREE PROPERTY STRINGS no flat hierarchical)
 
 option(BUILD_ASCEMUSCRIPTS      "Build AscEmu modules."                                                     ON)
 option(BUILD_TOOLS              "Build AscEmu tools."                                                       OFF)
+option(BUILD_UTF8_SELFTEST       "Build UTF-8 utility self-tests."                                           OFF)
 option(BUILD_EXTRAS             "Build AscEmu extra."                                                       OFF)
 option(BUILD_EVENTSCRIPTS       "Build ascEventScripts."                                                    ON)
 option(BUILD_INSTANCESCRIPTS    "Build ascInstanceScripts."                                                 ON)
