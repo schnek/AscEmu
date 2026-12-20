@@ -18,5 +18,9 @@ add_subdirectory(src)
 # add script libraries
 add_subdirectory(src/scripts)
 
+if (BUILD_UTF8_SELFTEST)
+    add_subdirectory(tests/utf8)
+endif ()
+
 # install db updates
 install(DIRECTORY ${INSTALL_DB_FILES} DESTINATION sql FILES_MATCHING PATTERN "*.sql")

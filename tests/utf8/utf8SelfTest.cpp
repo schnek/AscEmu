@@ -1,0 +1,70 @@
+/*
+Copyright (c) 2014-2026 AscEmu Team <http://www.ascemu.org>
+This file is released under the MIT license. See README-MIT for more information.
+*/
+
+#include "utf8.hpp"
+
+#include <iostream>
+#include <string>
+
+namespace
+{
+    int failures = 0;
+
+    void expect(bool condition, const char* description)
+    {
+        if (condition)
+            return;
+
+        std::cerr << "FAIL: " << description << '\n';
+        ++failures;
+    }
+}
+
+int main()
+{
+    using AscEmu::Util::utf8::is_alpha;
+    using AscEmu::Util::utf8::is_valid;
+    using AscEmu::Util::utf8::length;
+    using AscEmu::Util::utf8::max_consecutive;
+    using AscEmu::Util::utf8::name_format;
+    using AscEmu::Util::utf8::normalize;
+
+    const std::string cyrillic = "\xD0\x9C" "\xD0\xB8" "\xD1\x88" "\xD0\xB0";
+    const std::string cyrillicMixedCase = "\xD0\xBC" "\xD0\x98" "\xD0\xA8" "\xD0\x90";
+    const std::string cyrillicExpected = "\xD0\x9C" "\xD0\xB8" "\xD1\x88" "\xD0\xB0";
+    const std::string composed = "\xC3\xA9";
+    const std::string decomposed = "e\xCC\x81";
+
+    expect(is_valid("plain"), "ASCII is valid UTF-8");
+    expect(is_valid(cyrillic), "Cyrillic is valid UTF-8");
+    expect(!is_valid("\xF0\x28\x8C\x28"), "Malformed UTF-8 is rejected");
+    expect(!is_valid(nullptr, 0), "Null input pointer is rejected");
+
+    expect(length(cyrillic) == 4, "Length counts Unicode code points");
+    expect(length(decomposed) == 2, "Length distinguishes code points from graphemes");
+
+    expect(is_alpha(cyrillic), "Cyrillic letters are alphabetic");
+    expect(is_alpha(composed), "Precomposed accented letter is alphabetic");
+    expect(is_alpha(decomposed), "Combining mark after a letter is accepted");
+    expect(!is_alpha("name1"), "Digits are rejected by is_alpha");
+    expect(!is_alpha("\xCC\x81" "a"), "Leading combining mark is rejected");
+
+    expect(name_format(cyrillicMixedCase) == cyrillicExpected, "Name formatting handles Cyrillic case");
+
+    expect(max_consecutive("aabbbaa") == 3, "Repeated ASCII graphemes are counted");
+    expect(max_consecutive(composed + decomposed) == 2, "Canonical equivalents are counted as the same grapheme");
+
+    expect(normalize("Stra\xC3\x9F" "e") == "strasse", "Unicode case folding expands sharp s");
+    expect(normalize(composed) == normalize(decomposed), "Normalization composes canonical equivalents");
+
+    if (failures != 0)
+    {
+        std::cerr << failures << " UTF-8 self-test(s) failed.\n";
+        return 1;
+    }
+
+    std::cout << "UTF-8 self-tests passed.\n";
+    return 0;
+}
