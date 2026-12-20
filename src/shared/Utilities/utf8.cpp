@@ -8,7 +8,9 @@ This file is released under the MIT license. See README-MIT for more information
 #include "utf8proc.h"
 #include <cstddef>
 #include <cstdint>
+#include <algorithm>
 #include <limits>
+#include <string_view>
 
 namespace AscEmu::Util::utf8 {
 
@@ -123,7 +125,10 @@ std::size_t max_consecutive(const utf8_string& string)
 
     const auto* current = reinterpret_cast<const utf8proc_uint8_t*>(string.data());
     const auto* const end = current + string.size();
-    utf8proc_int32_t previous = -1;
+    const auto* clusterStart = current;
+    utf8proc_int32_t previousCodepoint = -1;
+    utf8proc_int32_t graphemeState = 0;
+    std::string_view previousCluster;
     std::size_t currentCount = 0;
     std::size_t maximumCount = 0;
 
@@ -134,21 +139,40 @@ std::size_t max_consecutive(const utf8_string& string)
         if (bytesRead <= 0)
             return 0;
 
-        if (codepoint == previous)
-            ++currentCount;
-        else
+        if (previousCodepoint >= 0 &&
+            utf8proc_grapheme_break_stateful(previousCodepoint, codepoint, &graphemeState))
         {
-            previous = codepoint;
-            currentCount = 1;
+            const std::string_view cluster(
+                reinterpret_cast<const char*>(clusterStart),
+                static_cast<std::size_t>(current - clusterStart));
+
+            if (cluster == previousCluster)
+                ++currentCount;
+            else
+            {
+                previousCluster = cluster;
+                currentCount = 1;
+            }
+
+            maximumCount = std::max(maximumCount, currentCount);
+            clusterStart = current;
+            graphemeState = 0;
         }
 
-        if (currentCount > maximumCount)
-            maximumCount = currentCount;
-
+        previousCodepoint = codepoint;
         current += bytesRead;
     }
 
-    return maximumCount;
+    const utf8_string_view cluster(
+        reinterpret_cast<const char*>(clusterStart),
+        static_cast<std::size_t>(end - clusterStart));
+
+    if (cluster == previousCluster)
+        ++currentCount;
+    else
+        currentCount = 1;
+
+    return std::max(maximumCount, currentCount);
 }
 
 utf8_string normalize(const utf8_string& string)
