@@ -123,8 +123,26 @@ std::size_t max_consecutive(const utf8_string& string)
     if (string.empty() || !is_valid(string))
         return 0;
 
-    const auto* current = reinterpret_cast<const utf8proc_uint8_t*>(string.data());
-    const auto* const end = current + string.size();
+    // Normalize canonically so visually identical composed/decomposed clusters compare equally.
+    utf8proc_uint8_t* normalized = nullptr;
+    const auto normalizedLength = utf8proc_map(
+        reinterpret_cast<const utf8proc_uint8_t*>(string.data()),
+        static_cast<utf8proc_ssize_t>(string.size()),
+        &normalized,
+        UTF8PROC_STABLE | UTF8PROC_COMPOSE
+    );
+
+    if (normalizedLength < 0 || normalized == nullptr)
+    {
+        utf8proc_free(normalized);
+        return 0;
+    }
+
+    utf8_string normalizedString(reinterpret_cast<const char*>(normalized), static_cast<std::size_t>(normalizedLength));
+    utf8proc_free(normalized);
+
+    const auto* current = reinterpret_cast<const utf8proc_uint8_t*>(normalizedString.data());
+    const auto* const end = current + normalizedString.size();
     const auto* clusterStart = current;
     utf8proc_int32_t previousCodepoint = -1;
     utf8proc_int32_t graphemeState = 0;
