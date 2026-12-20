@@ -14,6 +14,9 @@ namespace AscEmu::Util::utf8 {
 
 std::size_t length(const utf8_string& string)
 {
+    if (!is_valid(string))
+        return 0;
+
     return ::utf8::distance(string.begin(), string.end());
 }
 
@@ -24,6 +27,9 @@ bool is_valid(const utf8_string& string)
 
 bool is_valid(const char* string, const std::size_t byte_length)
 {
+    if (string == nullptr)
+        return byte_length == 0;
+
     return ::utf8::is_valid(string, string + byte_length);
 }
 
@@ -32,11 +38,29 @@ utf8_string name_format(const utf8_string& name)
     if (!is_valid(name))
         return name;
 
-    utf8_string formatted;
-    formatted.reserve(name.size());
+    // Canonically compose decomposed sequences without changing their case.
+    utf8proc_uint8_t* normalized = nullptr;
+    const auto normalizedLength = utf8proc_map(
+        reinterpret_cast<const utf8proc_uint8_t*>(name.data()),
+        static_cast<utf8proc_ssize_t>(name.size()),
+        &normalized,
+        UTF8PROC_STABLE | UTF8PROC_COMPOSE
+    );
 
-    const auto* current = reinterpret_cast<const utf8proc_uint8_t*>(name.data());
-    const auto* const end = current + name.size();
+    if (normalizedLength < 0 || normalized == nullptr)
+    {
+        utf8proc_free(normalized);
+        return name;
+    }
+
+    utf8_string normalizedName(reinterpret_cast<const char*>(normalized), static_cast<std::size_t>(normalizedLength));
+    utf8proc_free(normalized);
+
+    utf8_string formatted;
+    formatted.reserve(normalizedName.size());
+
+    const auto* current = reinterpret_cast<const utf8proc_uint8_t*>(normalizedName.data());
+    const auto* const end = current + normalizedName.size();
     bool first = true;
 
     while (current < end)
@@ -67,6 +91,7 @@ bool is_alpha(const utf8_string& string)
 
     const auto* current = reinterpret_cast<const utf8proc_uint8_t*>(string.data());
     const auto* const end = current + string.size();
+    bool previousWasLetter = false;
 
     while (current < end)
     {
@@ -76,7 +101,13 @@ bool is_alpha(const utf8_string& string)
             return false;
 
         const auto category = utf8proc_category(codepoint);
-        if (category < UTF8PROC_CATEGORY_LU || category > UTF8PROC_CATEGORY_LO)
+        const bool isLetter = category >= UTF8PROC_CATEGORY_LU && category <= UTF8PROC_CATEGORY_LO;
+        const bool isMark = category >= UTF8PROC_CATEGORY_MN && category <= UTF8PROC_CATEGORY_ME;
+
+        // Combining marks are valid only when attached to a preceding letter.
+        if (isLetter)
+            previousWasLetter = true;
+        else if (!isMark || !previousWasLetter)
             return false;
 
         current += bytesRead;
