@@ -38,6 +38,9 @@ int main()
     const std::string titlecaseDigraphExpected = "\xC7\xB2" "abc";
     const std::string composed = "\xC3\xA9";
     const std::string decomposed = "e\xCC\x81";
+    const std::string multipleCombiningMarks = "a\xCC\x81" "\xCC\xA7";
+    const std::string bengaliLetterWithVowelSign = "\xE0\xA6\x95" "\xE0\xA6\xBE";
+    const std::string repeatedSkinToneEmoji = "\xF0\x9F\x91\x8D" "\xF0\x9F\x8F\xBD" "\xF0\x9F\x91\x8D" "\xF0\x9F\x8F\xBD";
     const std::string repeatedFlags = "\xF0\x9F\x87\xBA" "\xF0\x9F\x87\xB8" "\xF0\x9F\x87\xBA" "\xF0\x9F\x87\xB8";
     const std::string repeatedFamilies = "\xF0\x9F\x91\xA8" "\xE2\x80\x8D" "\xF0\x9F\x91\xA9" "\xE2\x80\x8D" "\xF0\x9F\x91\xA7" "\xE2\x80\x8D" "\xF0\x9F\x91\xA6"
         "\xF0\x9F\x91\xA8" "\xE2\x80\x8D" "\xF0\x9F\x91\xA9" "\xE2\x80\x8D" "\xF0\x9F\x91\xA7" "\xE2\x80\x8D" "\xF0\x9F\x91\xA6";
@@ -54,6 +57,9 @@ int main()
     expect(is_alpha(cyrillic), "Cyrillic letters are alphabetic");
     expect(is_alpha(composed), "Precomposed accented letter is alphabetic");
     expect(is_alpha(decomposed), "Combining mark after a letter is accepted");
+    expect(is_alpha(multipleCombiningMarks), "Multiple combining marks after a letter are accepted");
+    expect(is_alpha(bengaliLetterWithVowelSign), "Spacing combining marks after a letter are accepted");
+    expect(!is_alpha("1\xCC\x81"), "Combining marks after a non-letter are rejected");
     expect(!is_alpha("name1"), "Digits are rejected by is_alpha");
     expect(!is_alpha("\xCC\x81" "a"), "Leading combining mark is rejected");
 
@@ -66,6 +72,7 @@ int main()
     expect(max_consecutive(composed + decomposed) == 2, "Canonical equivalents are counted as the same grapheme");
     expect(max_consecutive(repeatedFlags) == 2, "Regional-indicator flag graphemes are grouped correctly");
     expect(max_consecutive(repeatedFamilies) == 2, "Emoji ZWJ family graphemes are grouped correctly");
+    expect(max_consecutive(repeatedSkinToneEmoji) == 2, "Emoji skin-tone modifiers stay within grapheme clusters");
     expect(max_consecutive("\xF0\x28\x8C\x28") == 0, "Malformed UTF-8 has no repetition count");
 
     expect(normalize("Stra\xC3\x9F" "e") == "strasse", "Unicode case folding expands sharp s");
