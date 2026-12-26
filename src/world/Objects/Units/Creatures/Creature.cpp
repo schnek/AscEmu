@@ -2521,6 +2521,17 @@ void Creature::die(Unit* pAttacker, uint32_t /*damage*/, [[maybe_unused]] uint32
         return;
 
     setDeathState(JUST_DIED);
+
+    // A dead creature can remain in the world as a corpse. Clear pending combat
+    // references now instead of waiting for the creature to be removed from world.
+    for (const auto& obj : getInRangeObjectsSet())
+    {
+        if (obj == nullptr || !obj->isCreatureOrPlayer())
+            continue;
+
+        static_cast<Unit*>(obj)->getCombatHandler().onUnitRemovedFromWorld(getGuid());
+    }
+
     getAIInterface()->enterEvadeMode();
 
     if (getChannelObjectGuid() != 0)
