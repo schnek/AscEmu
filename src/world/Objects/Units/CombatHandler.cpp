@@ -136,7 +136,18 @@ bool CombatHandler::isInPreCombatWithUnit(Unit const* player) const
 
 void CombatHandler::updateCombat(uint32_t msTime)
 {
-    auto diff = msTime - m_lastCombatUpdateTime;
+    // Update PvP combat timers before any early return in the combat-state checks.
+    auto diff = msTime - m_lastPvPCombatUpdateTime;
+    if (diff >= PVP_COMBAT_TIMER_PULSE)
+    {
+        std::lock_guard<std::mutex> guard(m_mutexCombat);
+
+        // Timer must keep going even if unit is not in combat.
+        _updatePvpCombat(msTime);
+        m_lastPvPCombatUpdateTime = msTime;
+    }
+
+    diff = msTime - m_lastCombatUpdateTime;
     if (diff >= COMBAT_BATCH_INTERVAL)
     {
         m_lastCombatUpdateTime = msTime;
@@ -281,16 +292,6 @@ void CombatHandler::updateCombat(uint32_t msTime)
         _leaveCombat();
     }
 
-    // Update pvp combat
-    diff = msTime - m_lastPvPCombatUpdateTime;
-    if (diff >= PVP_COMBAT_TIMER_PULSE)
-    {
-        std::lock_guard<std::mutex> guard(m_mutexCombat);
-
-        // Timer must keep going even if unit is not in combat
-        _updatePvpCombat(msTime);
-        m_lastPvPCombatUpdateTime = msTime;
-    }
 }
 
 Unit* CombatHandler::getOwner() const
