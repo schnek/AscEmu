@@ -5,6 +5,7 @@ This file is released under the MIT license. See README-MIT for more information
 
 #pragma once
 
+#include "Server/EventableObject.h"
 #include "Platform/SymbolVisibility.hpp"
 
 #include <cstdint>
@@ -12,12 +13,13 @@ This file is released under the MIT license. See README-MIT for more information
 
 class WorldMap;
 
-class SERVER_DECL WintergraspMgr
+class SERVER_DECL Wintergrasp : public EventableObject
 {
 public:
-    static WintergraspMgr& getInstance();
+    static Wintergrasp& getInstance();
 
-    void update(uint32_t diff);
+    void initialize();
+    void update();
 
 private:
     enum class Phase : uint8_t
@@ -29,7 +31,6 @@ private:
 
     static constexpr uint32_t MapId = 571;
     static constexpr uint32_t ZoneId = 4197;
-    static constexpr uint32_t UpdateInterval = 1000;
 
     static constexpr time_t BattleInterval = 3 * 60 * 60;
     static constexpr time_t PreparationDuration = 15 * 60;
@@ -44,11 +45,8 @@ private:
 
     Phase m_phase = Phase::Inactive;
     time_t m_phaseDeadline = 0;
-    uint32_t m_updateTimer = 0;
     WorldMap* m_lastWorldMap = nullptr;
     uint32_t m_lastShowTimer = UINT32_MAX;
     uint32_t m_lastTimer = UINT32_MAX;
     bool m_initialized = false;
 };
-
-#define sWintergraspMgr WintergraspMgr::getInstance()

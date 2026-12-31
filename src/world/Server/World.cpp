@@ -14,7 +14,6 @@ This file is released under the MIT license. See README-MIT for more information
 #include "Management/Loot/LootMgr.hpp"
 #include "Management/WordFilter.hpp"
 #include "Management/WeatherMgr.hpp"
-#include "Management/WintergraspMgr.hpp"
 #include "Management/TaxiMgr.hpp"
 #include "Management/ItemInterface.h"
 #include "Chat/ChannelMgr.hpp"
@@ -1150,7 +1149,6 @@ void World::Update(unsigned long timePassed)
     mEventableObjectHolder->Update(static_cast<uint32_t>(timePassed));
     sAuctionMgr.update();
     updateQueuedSessions(static_cast<uint32_t>(timePassed));
-    sWintergraspMgr.update(static_cast<uint32_t>(timePassed));
     sMapMgr.update();
     sInstanceMgr.update();
     sGuildMgr.update(static_cast<uint32_t>(timePassed));

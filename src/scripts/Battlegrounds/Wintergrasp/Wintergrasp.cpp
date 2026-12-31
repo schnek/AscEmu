@@ -3,37 +3,37 @@ Copyright (c) 2014-2026 AscEmu Team <http://www.ascemu.org>
 This file is released under the MIT license. See README-MIT for more information.
 */
 
-#include "WintergraspMgr.hpp"
+#include "Wintergrasp.hpp"
 
 #include "Logging/Logger.hpp"
 #include "Map/Management/MapMgr.hpp"
 #include "Map/Maps/WorldMap.hpp"
+#include "Server/EventMgr.h"
+#include "Server/Script/ScriptMgr.hpp"
 
-WintergraspMgr& WintergraspMgr::getInstance()
+Wintergrasp& Wintergrasp::getInstance()
 {
-    static WintergraspMgr instance;
+    static Wintergrasp instance;
     return instance;
 }
 
-void WintergraspMgr::update(uint32_t diff)
+void Wintergrasp::initialize()
 {
-    if (!m_initialized)
-    {
-        m_initialized = true;
-        m_updateTimer = UpdateInterval;
-    }
-
-    m_updateTimer += diff;
-    if (m_updateTimer < UpdateInterval)
+    if (m_initialized)
         return;
 
-    m_updateTimer %= UpdateInterval;
+    m_initialized = true;
+    m_holder = sEventMgr.GetEventHolder(WORLD_INSTANCE);
+    sEventMgr.AddEvent(this, &Wintergrasp::update, EVENT_SCRIPT_UPDATE_EVENT, 1000, 0, 0);
+}
 
+void Wintergrasp::update()
+{
     updatePhase(std::time(nullptr));
     updateWorldStates();
 }
 
-void WintergraspMgr::updatePhase(time_t now)
+void Wintergrasp::updatePhase(time_t now)
 {
     const time_t cycleStart = (now / BattleInterval) * BattleInterval;
     const time_t nextBattleStart = cycleStart + BattleInterval;
@@ -71,7 +71,7 @@ void WintergraspMgr::updatePhase(time_t now)
     }
 }
 
-void WintergraspMgr::updateWorldStates()
+void Wintergrasp::updateWorldStates()
 {
     WorldMap* worldMap = sMapMgr.findWorldMap(MapId);
     if (worldMap == nullptr)
@@ -107,4 +107,9 @@ void WintergraspMgr::updateWorldStates()
     m_lastWorldMap = worldMap;
     m_lastShowTimer = showTimer;
     m_lastTimer = timer;
+}
+
+void SetupWintergrasp(ScriptMgr* /*mgr*/)
+{
+    Wintergrasp::getInstance().initialize();
 }

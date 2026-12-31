@@ -36,6 +36,7 @@
 #include "TempleOfKotmogu/TempleOfKotmogu.hpp"
 #include "TwinPeaks/TwinPeaks.hpp"
 #include "WarsongGulch/WarsongGulch.h"
+#include "Wintergrasp/Wintergrasp.hpp"
 #include "Server/Script/ScriptMgr.hpp"
 #include "Server/Script/ScriptSetup.hpp"
 
@@ -50,6 +51,7 @@ extern "C" SCRIPT_DECL uint32_t _exp_get_script_type()
 }
 
 extern void SetupSilvershardMines(ScriptMgr* mgr);
+extern void SetupWintergrasp(ScriptMgr* mgr);
 
 extern "C" SCRIPT_DECL void _exp_script_register(ScriptMgr* mgr)
 {
@@ -84,6 +86,7 @@ extern "C" SCRIPT_DECL void _exp_script_register(ScriptMgr* mgr)
     sBattlegroundManager.registerArenaFactory(618, &RingOfValor::Create);
 
     SetupSilvershardMines(mgr);
+    SetupWintergrasp(mgr);
 }
 
 #ifdef WIN32
