@@ -17,36 +17,36 @@ Wintergrasp& Wintergrasp::getInstance()
     return instance;
 }
 
-void Wintergrasp::initialize()
+void Wintergrasp::Initialize()
 {
     if (m_initialized)
         return;
 
     m_initialized = true;
     m_holder = sEventMgr.GetEventHolder(WORLD_INSTANCE);
-    sEventMgr.AddEvent(this, &Wintergrasp::update, EVENT_SCRIPT_UPDATE_EVENT, 1000, 0, 0);
+    sEventMgr.AddEvent(this, &Wintergrasp::Update, EVENT_SCRIPT_UPDATE_EVENT, 1000, 0, 0);
 }
 
-void Wintergrasp::update()
+void Wintergrasp::Update()
 {
-    updatePhase(std::time(nullptr));
-    updateWorldStates();
+    UpdatePhase(std::time(nullptr));
+    UpdateWorldStates();
 }
 
-void Wintergrasp::updatePhase(time_t now)
+void Wintergrasp::UpdatePhase(std::time_t now)
 {
-    const time_t cycleStart = (now / BattleInterval) * BattleInterval;
-    const time_t nextBattleStart = cycleStart + BattleInterval;
+    const std::time_t cycleStart = (now / BATTLE_INTERVAL) * BATTLE_INTERVAL;
+    const std::time_t nextBattleStart = cycleStart + BATTLE_INTERVAL;
 
     Phase nextPhase = Phase::Inactive;
-    time_t nextDeadline = nextBattleStart;
+    std::time_t nextDeadline = nextBattleStart;
 
-    if (now < cycleStart + BattleDuration)
+    if (now < cycleStart + BATTLE_DURATION)
     {
         nextPhase = Phase::InProgress;
-        nextDeadline = cycleStart + BattleDuration;
+        nextDeadline = cycleStart + BATTLE_DURATION;
     }
-    else if (now >= nextBattleStart - PreparationDuration)
+    else if (now >= nextBattleStart - PREPARATION_DURATION)
     {
         nextPhase = Phase::Preparing;
     }
@@ -71,9 +71,9 @@ void Wintergrasp::updatePhase(time_t now)
     }
 }
 
-void Wintergrasp::updateWorldStates()
+void Wintergrasp::UpdateWorldStates()
 {
-    WorldMap* worldMap = sMapMgr.findWorldMap(MapId);
+    WorldMap* worldMap = sMapMgr.findWorldMap(WINTERGRASP_MAP_ID);
     if (worldMap == nullptr)
     {
         m_lastWorldMap = nullptr;
@@ -95,12 +95,12 @@ void Wintergrasp::updateWorldStates()
         auto& worldStates = worldMap->getWorldStatesHandler();
 
         if (updateShowTimer)
-            worldStates.SetWorldStateForZone(ZoneId, 0, WorldStateShowTimer, showTimer);
+            worldStates.SetWorldStateForZone(WINTERGRASP_ZONE_ID, 0, WORLD_STATE_SHOW_TIMER, showTimer);
 
         if (updateTimer)
         {
-            worldStates.SetWorldStateForZone(ZoneId, 0, WorldStateTimer, timer);
-            worldStates.SetWorldStateForZone(ZoneId, 0, WorldStateTimerAlternate, timer);
+            worldStates.SetWorldStateForZone(WINTERGRASP_ZONE_ID, 0, WORLD_STATE_TIMER, timer);
+            worldStates.SetWorldStateForZone(WINTERGRASP_ZONE_ID, 0, WORLD_STATE_TIMER_ALTERNATE, timer);
         }
     });
 
@@ -111,5 +111,7 @@ void Wintergrasp::updateWorldStates()
 
 void SetupWintergrasp(ScriptMgr* /*mgr*/)
 {
-    Wintergrasp::getInstance().initialize();
+    // TODO: OneDB defines Game Events 48 and 49 for Alliance and Horde defence.
+    // They are not integrated into Wintergrasp yet; verify their spawn bindings before using them.
+    Wintergrasp::getInstance().Initialize();
 }
