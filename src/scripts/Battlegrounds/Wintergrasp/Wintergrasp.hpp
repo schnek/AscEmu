@@ -18,8 +18,8 @@ class SERVER_DECL Wintergrasp : public EventableObject
 public:
     static Wintergrasp& getInstance();
 
-    void initialize();
-    void update();
+    void Initialize();
+    void Update();
 
 private:
     enum class Phase : uint8_t
@@ -29,22 +29,22 @@ private:
         InProgress
     };
 
-    static constexpr uint32_t MapId = 571;
-    static constexpr uint32_t ZoneId = 4197;
+    static constexpr uint32_t WINTERGRASP_MAP_ID = 571;
+    static constexpr uint32_t WINTERGRASP_ZONE_ID = 4197;
 
-    static constexpr time_t BattleInterval = 3 * 60 * 60;
-    static constexpr time_t PreparationDuration = 15 * 60;
-    static constexpr time_t BattleDuration = 30 * 60;
+    static constexpr std::time_t BATTLE_INTERVAL = 3 * 60 * 60;
+    static constexpr std::time_t PREPARATION_DURATION = 15 * 60;
+    static constexpr std::time_t BATTLE_DURATION = 30 * 60;
 
-    static constexpr uint32_t WorldStateShowTimer = 3710;
-    static constexpr uint32_t WorldStateTimer = 3781;
-    static constexpr uint32_t WorldStateTimerAlternate = 4354;
+    static constexpr uint32_t WORLD_STATE_SHOW_TIMER = 3710;
+    static constexpr uint32_t WORLD_STATE_TIMER = 3781;
+    static constexpr uint32_t WORLD_STATE_TIMER_ALTERNATE = 4354;
 
-    void updatePhase(time_t now);
-    void updateWorldStates();
+    void UpdatePhase(std::time_t now);
+    void UpdateWorldStates();
 
     Phase m_phase = Phase::Inactive;
-    time_t m_phaseDeadline = 0;
+    std::time_t m_phaseDeadline = 0;
     WorldMap* m_lastWorldMap = nullptr;
     uint32_t m_lastShowTimer = UINT32_MAX;
     uint32_t m_lastTimer = UINT32_MAX;
